@@ -10,10 +10,20 @@ const suggestions = [
 
 function buildFreeReply(message, tasks) {
   const text = message.toLocaleLowerCase('pt-BR');
-  const pending = tasks.filter(task => !task.done);
+  const pending = tasks.filter(task => !task.done).sort((a, b) => {
+    if (!a.due_date) return 1;
+    if (!b.due_date) return -1;
+    return String(a.due_date).localeCompare(String(b.due_date));
+  });
   const completed = tasks.filter(task => task.done);
-  const taskList = pending.slice(0, 5).map(task => `• ${task.title}`).join('\n');
+  const taskList = pending.slice(0, 5).map(task => `• ${task.title}${task.due_date ? ` (prazo: ${new Date(`${task.due_date}T12:00:00`).toLocaleDateString('pt-BR')})` : ''}`).join('\n');
 
+  if (/\b(d[ií]vida|endivid|atrasad|juros|parcelas)\b/.test(text)) {
+    return 'Vamos organizar as dívidas com calma.\n\n1. Liste cada dívida, o valor total, a parcela, os juros e o vencimento.\n2. Priorize contas essenciais e dívidas com juros mais altos.\n3. Entre em contato com o credor para negociar uma parcela que caiba no orçamento.\n4. Evite assumir uma nova dívida para pagar outra sem comparar o custo total.\n5. Registre cada pagamento no Controle financeiro do aplicativo.\n\nNão compartilhe dados bancários ou documentos aqui. Se quiser, informe apenas valores aproximados e taxas para montarmos uma ordem de prioridade.';
+  }
+  if (/\b(ganhar dinheiro|renda extra|sem investimento|trabalho por conta|ideias de renda)\b/.test(text)) {
+    return 'Vamos buscar opções realistas de renda extra sem começar pagando.\n\n• Comece pelas oportunidades gratuitas publicadas no aplicativo e confira empresa, atividade, remuneração e condições.\n• Considere serviços locais que usem habilidades e recursos que você já possui.\n• Faça um teste pequeno antes de gastar com materiais ou anúncios.\n• Registre horas, custos e valor recebido para saber se vale a pena.\n\nAtenção: desconfie de vagas que cobram taxa para liberar trabalho, prometem ganhos garantidos ou pedem senha e depósito. Nenhuma renda é garantida. Diga quais habilidades e horários você tem para eu sugerir caminhos mais adequados.';
+  }
   if (/\b(financ|or[cç]amento|gasto|econom|dinheiro|d[ií]vida|poupar)\b/.test(text)) {
     return 'Vamos organizar seu dinheiro sem complicação.\n\n1. Anote quanto entra por mês (renda líquida).\n2. Liste primeiro moradia, alimentação, transporte, saúde e contas.\n3. Registre todas as despesas variáveis durante 30 dias.\n4. Separe gastos essenciais, dívidas e desejos.\n5. Defina uma quantia possível para guardar, mesmo que pequena.\n\nModelo para preencher:\n• Renda mensal: R$ ___\n• Contas essenciais: R$ ___\n• Dívidas e parcelas: R$ ___\n• Outros gastos: R$ ___\n• Saldo do mês: R$ ___\n\nSe você me disser apenas valores aproximados (sem dados bancários ou documentos), ajudo a montar um orçamento. Não existe resultado financeiro garantido; o primeiro passo é conhecer seus números.';
   }
@@ -29,6 +39,9 @@ function buildFreeReply(message, tasks) {
   if (/\b(tarefa|organizar|produtividade|prioridade|hoje|rotina|dia)\b/.test(text)) {
     const list = taskList ? `\n\nSuas tarefas pendentes cadastradas:\n${taskList}` : '\n\nVocê ainda não tem tarefas pendentes cadastradas.';
     return `Vamos organizar seu dia.\n\n1. Escolha a tarefa mais importante.\n2. Divida tarefas grandes em passos de até 30 minutos.\n3. Resolva primeiro o que tem prazo próximo.\n4. Reserve um intervalo e revise o que concluiu.\n\nNo seu planejamento há ${pending.length} item(ns) pendente(s) e ${completed.length} concluído(s).${list}\n\nEscolha uma tarefa e defina o primeiro passo que consegue executar agora. Não alterei sua lista; você pode atualizar os itens na área de tarefas do aplicativo.`;
+  }
+  if (/\b(entrevista|curr[ií]culo|linkedin)\b/.test(text)) {
+    return 'Para se preparar: adapte o currículo à vaga, use exemplos verdadeiros de resultados, treine uma apresentação de 60 segundos e prepare duas perguntas sobre a função. Na entrevista, seja objetivo e não invente experiências. Se colar aqui o texto do currículo sem telefone, endereço ou documentos, posso ajudar a revisar.';
   }
   return 'Posso ajudar gratuitamente com organização de tarefas, metas, orçamento pessoal, estudos e preparação profissional.\n\nPara eu orientar melhor, descreva o que você quer alcançar e qual é sua maior dificuldade neste momento.\n\nDica: não envie senhas, documentos, dados bancários ou outras informações sensíveis. Esta versão funciona localmente com orientações guiadas e não usa uma API paga.';
 }

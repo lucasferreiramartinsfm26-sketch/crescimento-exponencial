@@ -424,3 +424,20 @@ footer{padding-top:36px}
 .finance-delete{border:1px solid #304638;border-radius:8px;background:#111b14;color:#cde4d3;padding:7px 9px;font-size:10px;cursor:pointer}
 .finance-note{font-size:10px;color:#819987;line-height:1.6;margin:0 0 15px}
 @media(max-width:650px){.finance-summary{grid-template-columns:1fr;gap:9px}.finance-stat{padding:14px;grid-template-columns:1fr auto;align-items:center}.finance-stat strong{font-size:19px}.finance-form{grid-template-columns:1fr}.finance-form .finance-description{grid-column:1}.finance-row{gap:8px;flex-wrap:wrap}.finance-row-copy{min-width:calc(100% - 55px)}.finance-amount{margin-left:43px}.finance-delete{margin-left:auto}}
+
+
+/* Indicadores e preparação de recursos empresariais */
+.app-shell .company-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.app-shell .company-metrics article{display:grid;gap:8px;min-width:0;padding:17px;border:1px solid #23382a;border-radius:13px;background:#101813}
+.app-shell .company-metrics span{font-size:10px;color:#9bb0a0;line-height:1.4}
+.app-shell .company-metrics strong{font-size:25px;color:#68e99e;font-variant-numeric:tabular-nums}
+.app-shell .company-premium-preview{margin:0 0 18px}
+.app-shell .company-free-label{flex:none;padding:7px 10px;border:1px solid #28643e;border-radius:20px;background:#153c27;color:#70eda5;font-size:10px}
+.app-shell .company-premium-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.app-shell .company-premium-grid article{display:grid;align-content:start;gap:8px;min-width:0;padding:14px;border:1px solid #2b4131;border-radius:11px;background:#0b120d}
+.app-shell .company-premium-grid strong{font-size:12px;color:#dff2e4}
+.app-shell .company-premium-grid span{font-size:10px;line-height:1.55;color:#9bb0a0}
+.app-shell .company-premium-grid small{justify-self:start;padding:4px 7px;border-radius:20px;background:#172d1d;color:#73dc9a;font-size:9px}
+.app-shell .company-premium-note{margin:14px 0 0;padding:11px 13px;border-radius:9px;background:#111d15;color:#a9c6b1;font-size:10px;line-height:1.6}
+@media(max-width:900px){.app-shell .company-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell .company-premium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.app-shell .company-metrics{gap:8px}.app-shell .company-metrics article{padding:12px}.app-shell .company-metrics strong{font-size:21px}.app-shell .company-premium-grid{grid-template-columns:1fr}.app-shell .company-premium-preview .panel-heading{align-items:flex-start;flex-direction:column;gap:10px}}

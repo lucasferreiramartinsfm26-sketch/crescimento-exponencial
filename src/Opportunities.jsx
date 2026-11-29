@@ -27,6 +27,8 @@ export default function Opportunities() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [companySearch, setCompanySearch] = useState('');
+  const [compensationFilter, setCompensationFilter] = useState('Todas');
   const [category, setCategory] = useState('Todas');
   const [selected, setSelected] = useState(null);
   const [applying, setApplying] = useState(false);
@@ -120,9 +122,12 @@ export default function Opportunities() {
       const matchesCategory = category === 'Todas' || categoryOf(item) === category;
       const company = item.company_profiles?.name || '';
       const searchable = [item.title, item.description, item.requirements, company, item.compensation].join(' ').toLocaleLowerCase('pt-BR');
-      return matchesCategory && searchable.includes(term) && (!favoritesOnly || favoriteIds.includes(item.id));
+      const matchesCompany = company.toLocaleLowerCase('pt-BR').includes(companySearch.trim().toLocaleLowerCase('pt-BR'));
+      const compensation = (item.compensation || '').trim().toLocaleLowerCase('pt-BR');
+      const matchesCompensation = compensationFilter === 'Todas' || (compensationFilter === 'Informada' ? Boolean(compensation) && !/a combinar|não informado|nao informado/i.test(compensation) : !compensation || /a combinar|não informado|nao informado/i.test(compensation));
+      return matchesCategory && searchable.includes(term) && matchesCompany && matchesCompensation && (!favoritesOnly || favoriteIds.includes(item.id));
     });
-  }, [items, search, category, favoritesOnly, favoriteIds]);
+  }, [items, search, companySearch, compensationFilter, category, favoritesOnly, favoriteIds]);
 
   return <section className="opportunities-page">
     <div className="section-heading">
@@ -133,9 +138,19 @@ export default function Opportunities() {
       <label className="opportunity-search">Buscar oportunidade
         <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Digite o título, empresa ou palavra-chave..." />
       </label>
-      <label className="opportunity-category">Categoria
+      <label className="opportunity-category">Tipo de oportunidade
         <select value={category} onChange={event => setCategory(event.target.value)}>
           {['Todas', 'Emprego', 'Estágio', 'Freelance', 'Outras'].map(value => <option key={value}>{value}</option>)}
+        </select>
+      </label>
+      <label className="opportunity-search">Empresa
+        <input value={companySearch} onChange={event => setCompanySearch(event.target.value)} placeholder="Nome da empresa..." />
+      </label>
+      <label className="opportunity-category">Remuneração
+        <select value={compensationFilter} onChange={event => setCompensationFilter(event.target.value)}>
+          <option value="Todas">Todas</option>
+          <option value="Informada">Com remuneração informada</option>
+          <option value="A combinar">A combinar ou não informada</option>
         </select>
       </label>
     </div>
@@ -163,7 +178,7 @@ export default function Opportunities() {
               ? 'Nenhuma das suas oportunidades favoritas está disponível no momento.'
               : 'Nenhuma oportunidade corresponde aos filtros selecionados.'
           : 'Ainda não há oportunidades aprovadas disponíveis. Volte em breve!'}</p>
-        {(search || category !== 'Todas' || favoritesOnly) && <button type="button" className="logout-button" onClick={() => { setSearch(''); setCategory('Todas'); setFavoritesOnly(false); }}>Limpar filtros</button>}
+        {(search || companySearch || compensationFilter !== 'Todas' || category !== 'Todas' || favoritesOnly) && <button type="button" className="logout-button" onClick={() => { setSearch(''); setCompanySearch(''); setCompensationFilter('Todas'); setCategory('Todas'); setFavoritesOnly(false); }}>Limpar filtros</button>}
       </div>}
     {selected && <div className="opportunity-detail-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <section className="panel opportunity-detail" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">

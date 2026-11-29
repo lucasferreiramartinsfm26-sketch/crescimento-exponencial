@@ -117,7 +117,7 @@ export default function AdminPanel() {
     {message && <p className="admin-success" role="status">{message}</p>}
     {loading ? <div className="panel"><p className="empty">Carregando informações administrativas...</p></div> :
       section === 'empresas' ? <div className="panel admin-list">
-        <div className="panel-heading"><div><h3>Cadastro de empresas</h3><p>Revise os dados e aprove empresas antes de liberar publicações.</p></div></div>
+        <div className="panel-heading"><div><h3>Cadastro de empresas</h3><p>Revise os dados e aprove empresas antes de liberar publicações.</p><small>Checklist: confira o CNPJ em fonte oficial, valide se o site e os contatos pertencem à empresa e verifique se a descrição é coerente. A aprovação é uma análise interna da plataforma, não uma certificação governamental.</small></div></div>
         {filteredCompanies.length ? filteredCompanies.map(company => <article className="admin-record" key={company.id}>
           <div className="admin-record-main">
             <strong>{company.name}</strong>

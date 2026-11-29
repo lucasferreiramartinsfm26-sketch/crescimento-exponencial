@@ -383,3 +383,12 @@ footer{padding-top:36px}
 
 /* Foto do perfil profissional */
 .app-shell .profile-avatar-image{object-fit:cover;display:block;border:2px solid #2bd47e;box-shadow:0 0 0 3px #173e28;}
+
+
+/* Filtros ampliados da vitrine de oportunidades */
+.opportunities-tools{grid-template-columns:minmax(0,1.5fr) minmax(150px,.8fr) minmax(150px,.8fr) minmax(170px,.9fr)}
+.opportunity-search input:focus,.opportunity-category select:focus{outline:2px solid #21c879;outline-offset:1px}
+@media(max-width:850px){.opportunities-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.opportunities-tools{grid-template-columns:1fr}}
+.app-shell .opportunity-search,.app-shell .opportunity-category{color:#a7b9aa}
+.app-shell .opportunity-search input,.app-shell .opportunity-category select{background:#0b120d;border-color:#304638;color:#e4f2e8}

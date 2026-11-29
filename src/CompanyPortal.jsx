@@ -19,6 +19,7 @@ const emptyOpportunity = {
 export default function CompanyPortal() {
   const [companies, setCompanies] = useState([]);
   const [opportunities, setOpportunities] = useState([]);
+  const [applicationStats, setApplicationStats] = useState({ total: 0, pending: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -49,9 +50,23 @@ export default function CompanyPortal() {
           .in('company_id', approved.map(company => company.id))
           .order('created_at', { ascending: false });
         if (opportunityError) setError('Não foi possível carregar suas oportunidades. ' + opportunityError.message);
-        else setOpportunities(opportunityRows || []);
+        else {
+          const rows = opportunityRows || [];
+          setOpportunities(rows);
+          if (rows.length) {
+            const { data: applicationRows, error: applicationError } = await supabase.from('opportunity_applications')
+              .select('id,status')
+              .in('opportunity_id', rows.map(item => item.id));
+            if (applicationError) setError('Não foi possível carregar os indicadores de candidaturas. ' + applicationError.message);
+            else {
+              const entries = applicationRows || [];
+              setApplicationStats({ total: entries.length, pending: entries.filter(item => item.status === 'pending').length });
+            }
+          } else setApplicationStats({ total: 0, pending: 0 });
+        }
       } else {
         setOpportunities([]);
+        setApplicationStats({ total: 0, pending: 0 });
       }
     }
     setLoading(false);
@@ -154,6 +169,22 @@ export default function CompanyPortal() {
   return <section className="company-page">
     <CompanyNotifications />
     <div className="section-heading"><div><h2>Área da empresa</h2><p>Cadastre sua empresa e acompanhe suas oportunidades.</p></div></div>
+    <section className="company-metrics" aria-label="Indicadores da empresa">
+      <article><span>Oportunidades cadastradas</span><strong>{opportunities.length}</strong></article>
+      <article><span>Oportunidades aprovadas</span><strong>{opportunities.filter(item => item.status === 'approved').length}</strong></article>
+      <article><span>Total de candidaturas</span><strong>{applicationStats.total}</strong></article>
+      <article><span>Candidaturas pendentes</span><strong>{applicationStats.pending}</strong></article>
+    </section>
+    <section className="panel company-premium-preview">
+      <div className="panel-heading"><div><h3>Recursos para empresas</h3><p>Estamos preparando ferramentas para ajudar sua empresa a encontrar candidatos e divulgar oportunidades.</p></div><span className="company-free-label">Acesso gratuito nesta fase</span></div>
+      <div className="company-premium-grid">
+        <article><strong>Mais visibilidade</strong><span>Possibilidade futura de destacar oportunidades na plataforma.</span><small>Planejado</small></article>
+        <article><strong>Relatórios avançados</strong><span>Acompanhe visualizações e desempenho das publicações quando essa medição estiver disponível.</span><small>Planejado</small></article>
+        <article><strong>Gestão de recrutamento</strong><span>Ferramentas adicionais para organizar candidaturas e processos seletivos.</span><small>Em evolução</small></article>
+        <article><strong>Perfil empresarial</strong><span>Identificação interna após análise manual dos dados da empresa.</span><small>Verificação manual</small></article>
+      </div>
+      <p className="company-premium-note">Nenhuma cobrança está ativa. Não é necessário contratar um plano para cadastrar empresas, publicar oportunidades aprovadas ou receber candidaturas.</p>
+    </section>
     <div className="company-layout">
       <section className="panel company-form-panel">
         <div className="panel-heading"><div><h3>{editingCompanyId ? 'Editar cadastro da empresa' : 'Cadastrar empresa'}</h3><p>Atualize os dados cadastrais da sua empresa. A aprovação não será modificada.</p></div></div>

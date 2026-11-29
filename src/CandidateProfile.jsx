@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 
-const emptyProfile = { name: '', profession: '', phone: '', city: '', website: '', linkedin: '', about: '' };
+const emptyProfile = { name: '', profession: '', phone: '', city: '', website: '', linkedin: '', about: '', avatar_url: '' };
 
 export default function CandidateProfile() {
   const [form, setForm] = useState(emptyProfile);
@@ -28,7 +28,8 @@ export default function CandidateProfile() {
           city: metadata.city || '',
           website: metadata.website || '',
           linkedin: metadata.linkedin || '',
-          about: metadata.about || ''
+          about: metadata.about || '',
+          avatar_url: metadata.avatar_url || ''
         });
       }
       setLoading(false);
@@ -46,6 +47,7 @@ export default function CandidateProfile() {
     setMessage('');
     setError('');
     const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()]));
+    if (payload.avatar_url && !payload.avatar_url.startsWith('https://')) { setError('A foto precisa usar um endereço seguro iniciado por https://.'); setSaving(false); return; }
     const { error: saveError } = await supabase.auth.updateUser({ data: payload });
     if (saveError) setError('Não foi possível salvar seu perfil. ' + saveError.message);
     else setMessage('Perfil atualizado com sucesso!');
@@ -97,7 +99,7 @@ export default function CandidateProfile() {
     <div className="section-heading"><div><h2>Meu perfil profissional</h2><p>Apresente suas informações para empresas e mantenha seus dados atualizados.</p></div></div>
     <div className="panel profile-panel">
       <div className="profile-summary">
-        <div className="profile-avatar">{(form.name || email || 'U').trim().slice(0, 1).toUpperCase()}</div>
+        {form.avatar_url ? <img className="profile-avatar profile-avatar-image" src={form.avatar_url} alt="Foto do perfil" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="profile-avatar">{(form.name || email || 'U').trim().slice(0, 1).toUpperCase()}</div>}
         <div><strong>{form.name || 'Seu nome'}</strong><span>{form.profession || 'Adicione sua área profissional'}</span><small>{email}</small></div>
       </div>
       <div className="profile-completion" aria-live="polite">
@@ -109,6 +111,7 @@ export default function CandidateProfile() {
       </div>
       <form className="company-form profile-form" onSubmit={save}>
         <label>Nome completo<input name="name" value={form.name} onChange={update} maxLength="120" required placeholder="Seu nome completo" /></label>
+        <label>Foto de perfil (link https://)<input name="avatar_url" type="url" value={form.avatar_url} onChange={update} maxLength="1000" placeholder="https://site.com/sua-foto.jpg" /></label>
         <label>Área profissional<input name="profession" value={form.profession} onChange={update} maxLength="120" placeholder="Ex.: Assistente administrativo" /></label>
         <label>Telefone<input name="phone" type="tel" value={form.phone} onChange={update} maxLength="30" placeholder="(00) 00000-0000" /></label>
         <label>Cidade/Estado<input name="city" value={form.city} onChange={update} maxLength="120" placeholder="Ex.: Goiânia - GO" /></label>

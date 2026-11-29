@@ -392,3 +392,35 @@ footer{padding-top:36px}
 @media(max-width:520px){.opportunities-tools{grid-template-columns:1fr}}
 .app-shell .opportunity-search,.app-shell .opportunity-category{color:#a7b9aa}
 .app-shell .opportunity-search input,.app-shell .opportunity-category select{background:#0b120d;border-color:#304638;color:#e4f2e8}
+
+
+/* Controle financeiro pessoal */
+.finance-page{display:grid;gap:18px}
+.finance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.finance-stat{background:#101813;border:1px solid #23382a;border-radius:15px;padding:19px;display:grid;gap:9px}
+.finance-stat span{font-size:11px;color:#9bb0a0}
+.finance-stat strong{font-size:23px;color:#e7f4eb;overflow-wrap:anywhere}
+.finance-stat strong.negative{color:#ff9292}
+.finance-form-panel,.finance-history-panel{min-width:0}
+.finance-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.finance-form label{display:grid;gap:7px;font-size:12px;font-weight:600;color:#9ab09f}
+.finance-form input,.finance-form select{width:100%;min-width:0;border:1px solid #304638;border-radius:9px;padding:11px 12px;background:#0b120d;color:#e9f6ed;font:13px 'DM Sans',Arial,sans-serif;outline:none}
+.finance-form input:focus,.finance-form select:focus{border-color:#2bd47e;box-shadow:0 0 0 3px #2bd47e1c}
+.finance-form .finance-description{grid-column:1/-1}
+.finance-form button{border:0;border-radius:9px;background:#1bb96e;color:#04150b;padding:12px 17px;font-weight:700;cursor:pointer;justify-self:start}
+.finance-form button:disabled{opacity:.6}
+.finance-error{font-size:11px;color:#ffaaaa;line-height:1.5}
+.finance-list{display:grid}
+.finance-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #26372b;min-width:0}
+.finance-kind{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:800}
+.finance-kind.income{background:#153c27;color:#65e99c}
+.finance-kind.expense{background:#3b2020;color:#ffaaaa}
+.finance-row-copy{display:grid;gap:4px;flex:1;min-width:0}
+.finance-row-copy strong{font-size:12px;color:#e0eee4}
+.finance-row-copy span{font-size:10px;color:#93a99a;overflow-wrap:anywhere}
+.finance-amount{font-size:12px;white-space:nowrap}
+.finance-amount.income{color:#65e99c}
+.finance-amount.expense{color:#ffaaaa}
+.finance-delete{border:1px solid #304638;border-radius:8px;background:#111b14;color:#cde4d3;padding:7px 9px;font-size:10px;cursor:pointer}
+.finance-note{font-size:10px;color:#819987;line-height:1.6;margin:0 0 15px}
+@media(max-width:650px){.finance-summary{grid-template-columns:1fr;gap:9px}.finance-stat{padding:14px;grid-template-columns:1fr auto;align-items:center}.finance-stat strong{font-size:19px}.finance-form{grid-template-columns:1fr}.finance-form .finance-description{grid-column:1}.finance-row{gap:8px;flex-wrap:wrap}.finance-row-copy{min-width:calc(100% - 55px)}.finance-amount{margin-left:43px}.finance-delete{margin-left:auto}}

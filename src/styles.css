@@ -537,3 +537,38 @@ input,select,textarea{accent-color:#35d875}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #55e98b;outline-offset:2px}
 a{color:#79eaa0}
 @media(max-width:650px){.mobile-nav{scrollbar-color:#31583b #101b14}.welcome{background:radial-gradient(circle at 85% 20%,#1b7544 0,transparent 36%),linear-gradient(115deg,#0b1710,#102c1b)}.stat-card{background:linear-gradient(145deg,#111b15,#0d1510)}}
+
+
+/* Ajuste de contraste — tema preto e verde mais evidente */
+html,body,#root{min-height:100%;background:#050806!important}
+body{color:#ecfff1!important}
+.app-shell{background:#050806!important;color:#ecfff1!important}
+.app-shell .main{background:#050806!important}
+.app-shell .topbar{background:#080e0a!important;border-bottom:1px solid #25452f!important}
+.app-shell .welcome{background:linear-gradient(115deg,#07140c 0%,#0b2b17 58%,#126b35 100%)!important;border:1px solid #31b95d!important;box-shadow:0 12px 36px #000b,0 0 28px #20c45b18!important}
+.app-shell .welcome h1 span{color:#8bffad!important}
+.app-shell .welcome-symbol{color:#73ff9d!important;opacity:1!important}
+.app-shell .stat-card,.app-shell .panel{background:#0d140f!important;border:1px solid #2b4933!important;box-shadow:0 8px 24px #0009!important}
+.app-shell .stat-card{border-top:3px solid #28c766!important}
+.app-shell .stat-card>strong{color:#8bffad!important}
+.app-shell .stat-icon{background:#153c24!important;color:#82ffa8!important}
+.app-shell .panel-heading h3,.app-shell .section-heading h2{color:#f1fff4!important}
+.app-shell .task{border-top:1px solid #263d2c!important}
+.app-shell .task-title{color:#effff2!important}
+.app-shell .add-form input,.app-shell input,.app-shell select,.app-shell textarea{background:#070d09!important;color:#f0fff3!important;border-color:#34563e!important}
+.app-shell .add-form button,.app-shell .primary-button,.app-shell button.primary-button{background:#35e477!important;color:#031006!important;border:1px solid #70ffa0!important}
+.app-shell .count,.app-shell .task-filter.active{background:#174b29!important;color:#a4ffbd!important;border:1px solid #3cbd67!important}
+.app-shell .ring{background:conic-gradient(#55f58c var(--progress),#26372b 0)!important}
+.app-shell .ring:before{background:#0d140f!important}
+.app-shell .mobile-nav{background:#080e0a!important;border:1px solid #2b4933!important}
+.app-shell .mobile-nav-item.active{background:#174b29!important;color:#a4ffbd!important}
+.app-shell footer{color:#789582!important}
+.auth-page{background:radial-gradient(ellipse at 50% 0%,#124c27 0%,#07100a 48%,#030604 100%)!important}
+.auth-card{background:#0b130d!important;border:1px solid #347044!important;box-shadow:0 22px 70px #000d,0 0 35px #27cf6320!important}
+.auth-mark{background:#36e477!important;color:#031006!important}
+.auth-form button{background:#35e477!important;color:#031006!important}
+@media(max-width:650px){
+ .app-shell .main{background:#050806!important}
+ .app-shell .topbar{background:#080e0a!important}
+ .app-shell .stat-card{border-left:3px solid #28c766!important}
+}

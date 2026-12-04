@@ -15,6 +15,18 @@ export default function TradingSimulator() {
   const [exitPrices, setExitPrices] = useState({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [chartPeriod, setChartPeriod] = useState('5m');
+  const chartCandles = useMemo(() => Array.from({ length: 42 }, (_, i) => {
+    const scale = chartPeriod === '1m' ? 0.55 : chartPeriod === '5m' ? 0.9 : chartPeriod === '15m' ? 1.25 : chartPeriod === '1h' ? 1.8 : 2.4;
+    const base = 34 + Math.sin(i * 0.34) * 1.8 * scale + Math.cos(i * 0.13) * 1.15 * scale + i * 0.035 * scale;
+    const open = base + Math.sin(i * 1.7) * 0.48 * scale;
+    const close = base + Math.cos(i * 1.19) * 0.58 * scale;
+    return { open, close, high: Math.max(open, close) + (0.18 + (i % 4) * 0.09) * scale, low: Math.min(open, close) - (0.16 + (i % 3) * 0.1) * scale };
+  }), [chartPeriod]);
+  const chartMin = Math.min(...chartCandles.map(c => c.low)) - 0.35;
+  const chartMax = Math.max(...chartCandles.map(c => c.high)) + 0.35;
+  const chartY = price => 218 - ((price - chartMin) / (chartMax - chartMin)) * 190;
+  const chartLast = chartCandles[chartCandles.length - 1].close;
 
   async function loadTrades() {
     setLoading(true);
@@ -89,6 +101,20 @@ export default function TradingSimulator() {
       <div className="trade-hero-mark">↗</div>
     </div>
     <div className="trade-notice"><strong>Simulador educativo:</strong> saldo inicial fictício de R$ 10.000,00. Não há depósitos, saques, execução em bolsa ou promessa de lucro. Os preços são informados manualmente por você e não são cotações em tempo real.</div>
+    <section className="trade-chart-panel" aria-label="Gráfico demonstrativo de candles">
+      <div className="trade-chart-head">
+        <div><span className="trade-chart-label">GRÁFICO DE PREÇOS</span><h3>{asset.trim().toUpperCase() || 'ATIVO'} <span className="trade-chart-tag">SIMULADO</span></h3><strong className="trade-chart-price">{money(chartLast)}</strong><small className="trade-chart-change">Movimento ilustrativo · sem cotação ao vivo</small></div>
+        <div className="trade-chart-periods">{[['1m','1 min'],['5m','5 min'],['15m','15 min'],['1h','1 hora'],['1d','1 dia']].map(([value,label]) => <button type="button" key={value} className={chartPeriod === value ? 'active' : ''} onClick={() => setChartPeriod(value)}>{label}</button>)}</div>
+      </div>
+      <div className="trade-chart-legend"><span><i className="up"></i Alta</span><span><i className="down"></i>Baixa</span><span className="trade-chart-disclaimer">Velas fictícias para treinamento</span></div>
+      <div className="trade-chart-scroll"><svg className="trade-candles" viewBox="0 0 760 260" role="img" aria-label="Candlesticks ilustrativos de alta e baixa">
+        {[0,1,2,3,4].map(i => <g key={i}><line x1="12" x2="700" y1={20+i*48} y2={20+i*48} stroke="#263b38" strokeDasharray="4 5"/><text x="710" y={24+i*48} fill="#91a59f" fontSize="10">{(chartMax-(chartMax-chartMin)*i/4).toFixed(2)}</text></g>)}
+        {chartCandles.map((c,i) => { const x=18+i*16.2; const rising=c.close>=c.open; const top=chartY(Math.max(c.open,c.close)); const bottom=chartY(Math.min(c.open,c.close)); return <g key={i}><line x1={x+4} x2={x+4} y1={chartY(c.high)} y2={chartY(c.low)} stroke={rising?'#20c997':'#f06470'} strokeWidth="1.5"/><rect x={x} y={top} width="8" height={Math.max(2,bottom-top)} rx="1" fill={rising?'#20c997':'#f06470'}/></g>;})}
+        <line x1="12" x2="700" y1={chartY(chartLast)} y2={chartY(chartLast)} stroke="#55d6a5" strokeDasharray="5 4"/>
+        <rect x="704" y={chartY(chartLast)-10} width="52" height="20" rx="4" fill="#167c5b"/><text x="730" y={chartY(chartLast)+4} fill="#fff" fontSize="10" textAnchor="middle">{chartLast.toFixed(2)}</text>
+        <text x="15" y="252" fill="#91a59f" fontSize="10">Início</text><text x="650" y="252" fill="#91a59f" fontSize="10">Agora</text>
+      </svg></div>
+    </section>
     <div className="trade-stats">
       <article className="trade-stat"><span>Saldo virtual</span><strong>{money(balance)}</strong><small>Capital fictício + resultados fechados</small></article>
       <article className="trade-stat"><span>Resultado acumulado</span><strong className={totalPnl >= 0 ? 'positive' : 'negative'}>{totalPnl > 0 ? '+' : ''}{money(totalPnl)}</strong><small>{closedTrades.length} operações fechadas</small></article>

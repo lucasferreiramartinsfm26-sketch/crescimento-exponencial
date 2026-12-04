@@ -572,3 +572,18 @@ body{color:#ecfff1!important}
  .app-shell .topbar{background:#080e0a!important}
  .app-shell .stat-card{border-left:3px solid #28c766!important}
 }
+
+
+/* Histórico diário de evolução */
+.evolution-history-panel{grid-column:1/-1}
+.history-chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:end;min-height:170px;padding:12px 0 8px}
+.history-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;height:155px}
+.history-day strong{font-size:10px;color:#34465b}
+.history-day span{font-size:9px;color:#8190a2}
+.history-track{height:105px;width:min(100%,28px);display:flex;align-items:flex-end;overflow:hidden;border-radius:8px;background:#edf2f5}
+.history-track i{display:block;width:100%;min-height:2px;border-radius:8px;background:linear-gradient(180deg,#56d9a8,#17a875);transition:height .25s}
+.history-record-list{display:grid;gap:0;margin-top:10px}
+.history-record{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #edf1f5;font-size:11px;color:#718096}
+.history-record strong{color:#34465b;font-size:12px}
+.history-record b{color:#087b54}
+@media(max-width:650px){.history-chart{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}.history-day{height:135px}.history-track{height:90px;width:24px}.history-record{align-items:flex-start;flex-direction:column;gap:4px}}

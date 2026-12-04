@@ -1,5 +1,6 @@
 
 name: Implantar Crescimento Exponencial
+# Rebuild triggered to publish latest Crescimento Trade chart.
 
 on:
   push:

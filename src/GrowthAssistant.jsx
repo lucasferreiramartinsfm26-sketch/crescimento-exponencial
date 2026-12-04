@@ -22,6 +22,11 @@ export default function GrowthAssistant({ tasks = [], displayName = '' }) {
   const averageGoalProgress = goals.length
     ? Math.round(goals.reduce((sum, goal) => sum + (goal.done ? 100 : Number(goal.progress || 0)), 0) / goals.length)
     : 0;
+  const today = new Date();
+  const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+  const overdueTasks = tasks.filter(task => !task.done && task.category !== 'Meta' && task.due_date && String(task.due_date).slice(0, 10) < todayKey);
+  const overdueGoals = goals.filter(goal => !goal.done && goal.due_date && String(goal.due_date).slice(0, 10) < todayKey);
+  const stalledGoals = goals.filter(goal => !goal.done && Number(goal.progress || 0) === 0);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
 
@@ -72,6 +77,8 @@ export default function GrowthAssistant({ tasks = [], displayName = '' }) {
           <span>{pendingTasks.length} tarefas pendentes</span>
           <span>{goals.length} metas cadastradas · {completedGoals} concluídas</span>
           <span>Progresso médio das metas: {averageGoalProgress}%</span>
+          <span>{overdueTasks.length + overdueGoals.length} itens com prazo vencido · {stalledGoals.length} metas sem progresso</span>
+          <button type="button" className="assistant-topic" onClick={() => sendMessage('Faça uma revisão completa do meu planejamento. Identifique tarefas e metas atrasadas, metas sem progresso, prioridades e possíveis conflitos de prazo. Depois monte um plano de recuperação realista para os próximos 7 dias, com no máximo 3 prioridades por dia. Não diga que alterou meus registros.')} disabled={loading}>Criar meu plano de recuperação →</button>
           <button type="button" className="assistant-topic" onClick={() => sendMessage('Analise minhas tarefas e metas cadastradas. Mostre o que está pendente, destaque prioridades e recomende os próximos três passos práticos.')} disabled={loading}>Analisar minhas metas e tarefas →</button>
           <small>O contexto das tarefas e metas é enviado ao Gemini para responder. Seus lançamentos financeiros não são acessados automaticamente. Para montar um orçamento, informe apenas valores aproximados na conversa. Não envie senhas ou dados bancários.</small>
         </div>

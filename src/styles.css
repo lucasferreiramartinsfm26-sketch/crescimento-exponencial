@@ -587,3 +587,28 @@ body{color:#ecfff1!important}
 .history-record strong{color:#34465b;font-size:12px}
 .history-record b{color:#087b54}
 @media(max-width:650px){.history-chart{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}.history-day{height:135px}.history-track{height:90px;width:24px}.history-record{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Crescimento Trade — simulador educativo */
+.trade-page{display:grid;gap:18px;margin:22px 0 30px}
+.trade-hero{background:linear-gradient(115deg,#071a2c,#103e38);border-radius:18px;padding:26px 30px;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 28px #071a2c20}
+.trade-kicker{font-size:10px;letter-spacing:1.7px;color:#62e3a8;font-weight:800}
+.trade-hero h2{font-size:25px;margin:8px 0}.trade-hero p{font-size:12px;color:#c0d8d0;margin:0;line-height:1.6}.trade-hero-mark{font-size:64px;color:#55e3a5}
+.trade-notice{border:1px solid #ccebdc;background:#effbf5;border-radius:12px;padding:14px 16px;color:#315d4a;font-size:12px;line-height:1.6}
+.trade-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.trade-stat{background:#fff;border:1px solid #e5ece9;border-radius:13px;padding:17px;min-width:0}
+.trade-stat span,.trade-stat small{display:block;color:#758497;font-size:11px}.trade-stat strong{display:block;font-size:21px;margin:9px 0 5px;overflow-wrap:anywhere}.trade-stat small{font-size:10px;line-height:1.4}
+.positive{color:#07885d!important}.negative{color:#c34450!important}
+.trade-layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.5fr);gap:16px}
+.trade-form{display:grid;gap:12px}.trade-form label,.trade-open-row label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#40536a}
+.trade-form input,.trade-form select,.trade-open-row input{width:100%;min-width:0;border:1px solid #dce5e9;border-radius:8px;padding:11px 12px;background:#fff;color:#18334b;font:12px 'DM Sans',Arial,sans-serif}
+.trade-form button,.trade-open-row button{border:0;border-radius:8px;background:#07885d;color:#fff;padding:12px 14px;font:700 12px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.trade-form button:disabled,.trade-open-row button:disabled{opacity:.55;cursor:not-allowed}
+.trade-open-list{display:grid;gap:10px}.trade-open-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.65fr) auto;align-items:end;gap:10px;padding:12px 0;border-top:1px solid #edf1f2}
+.trade-open-row>div strong,.trade-open-row>div small{display:block}.trade-open-row>div strong{font-size:12px}.trade-open-row>div small{font-size:10px;color:#8392a1;margin-top:5px}
+.trade-history{min-width:0}.trade-table-wrap{overflow-x:auto}.trade-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.trade-table th{text-align:left;color:#8391a0;font-weight:600;padding:11px 9px;border-bottom:1px solid #e9eef0}.trade-table td{padding:12px 9px;border-bottom:1px solid #f0f3f4}.trade-table td strong,.trade-table td small{display:block}.trade-table td small{font-size:9px;color:#94a0aa;margin-top:4px}
+.trade-status{padding:5px 8px;border-radius:20px;font-size:10px}.trade-status.aberta{background:#fff5df;color:#976300}.trade-status.fechada{background:#e9f8f0;color:#087b54}
+.trade-error,.trade-success{border-radius:9px;padding:11px 13px;font-size:12px;margin:0}.trade-error{background:#fff0f1;color:#a52b36}.trade-success{background:#e9f9f1;color:#087b54}
+.trade-footnote{font-size:10px;line-height:1.6;color:#8995a5;margin:0 2px}
+@media(max-width:900px){.trade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.trade-hero{padding:22px 18px}.trade-hero h2{font-size:21px}.trade-hero-mark{font-size:48px}.trade-stats{gap:8px}.trade-stat{padding:13px}.trade-stat strong{font-size:18px}.trade-open-row{grid-template-columns:1fr 1fr}.trade-open-row>div{grid-column:1/-1}.trade-open-row button{align-self:stretch}.trade-table{font-size:10px}}

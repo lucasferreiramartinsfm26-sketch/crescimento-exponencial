@@ -23,6 +23,9 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
   const [tasks, setTasks] = useState([]);
+  const [progressHistory, setProgressHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [tasksLoadedForUser, setTasksLoadedForUser] = useState('');
   const [name, setName] = useState('');
   const [newTask, setNewTask] = useState('');
   const [newGoal, setNewGoal] = useState('');
@@ -80,7 +83,7 @@ export default function App() {
   }, [session?.user?.id]);
 
   useEffect(() => {
-    if (!session?.user) { setTasks([]); setTasksLoading(false); return; }
+    if (!session?.user) { setTasks([]); setTasksLoading(false); setTasksLoadedForUser(''); setProgressHistory([]); return; }
     let active = true;
     setTasksLoading(true);
     supabase.from('tasks').select('id,title,category,done,priority,due_date,progress,reminder_days,created_at').eq('user_id', session.user.id).order('created_at', { ascending: true })
@@ -88,10 +91,49 @@ export default function App() {
         if (!active) return;
         if (loadError) setError('Não foi possível carregar suas tarefas. ' + loadError.message);
         else setTasks(data || []);
+        setTasksLoadedForUser(session.user.id);
         setTasksLoading(false);
       });
     return () => { active = false; };
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id || tasksLoadedForUser !== session.user.id) return;
+    let active = true;
+    const saveDailySnapshot = async () => {
+      setHistoryLoading(true);
+      const actionItems = tasks.filter(task => task.category !== 'Meta');
+      const goalItems = tasks.filter(task => task.category === 'Meta');
+      const completedGoalsNow = goalItems.filter(goal => goal.done || Number(goal.progress || 0) >= 100).length;
+      const averageProgressNow = goalItems.length
+        ? Math.round(goalItems.reduce((sum, goal) => sum + (goal.done ? 100 : Number(goal.progress || 0)), 0) / goalItems.length)
+        : 0;
+      const todayKey = toLocalISODate(new Date());
+      const snapshot = {
+        user_id: session.user.id,
+        snapshot_date: todayKey,
+        total_tasks: actionItems.length,
+        completed_tasks: actionItems.filter(task => task.done).length,
+        total_goals: goalItems.length,
+        completed_goals: completedGoalsNow,
+        average_goal_progress: averageProgressNow
+      };
+      const { error: saveError } = await supabase.from('growth_progress_history')
+        .upsert(snapshot, { onConflict: 'user_id,snapshot_date' });
+      if (saveError) console.warn('Não foi possível salvar o histórico diário:', saveError.message);
+      const { data, error: historyError } = await supabase.from('growth_progress_history')
+        .select('id,snapshot_date,total_tasks,completed_tasks,total_goals,completed_goals,average_goal_progress')
+        .eq('user_id', session.user.id)
+        .order('snapshot_date', { ascending: false })
+        .limit(30);
+      if (!active) return;
+      if (historyError) console.warn('Não foi possível carregar o histórico:', historyError.message);
+      else setProgressHistory(data || []);
+      setHistoryLoading(false);
+    };
+    saveDailySnapshot();
+    return () => { active = false; };
+  }, [session?.user?.id, tasksLoadedForUser, tasks]);
 
   const actionTasks = tasks.filter(task => task.category !== 'Meta');
   const goals = tasks.filter(task => task.category === 'Meta');
@@ -593,6 +635,25 @@ export default function App() {
           </section>
           <section className="panel report-panel"><div className="panel-heading"><div><h3>Suas conquistas</h3><p>Itens que você já marcou como concluídos.</p></div><span className="count">{currentAchievements.length}</span></div>
             {currentAchievements.length ? <div className="task-list">{currentAchievements.slice(0, 8).map(item => <div className="task done" key={item.id}><span className="task-complete-button checked" aria-hidden="true">✓</span><span className="task-title">{item.title}<small>{item.category === 'Meta' ? 'Meta' : 'Tarefa'} • Concluída</small></span></div>)}</div> : <p className="empty">Suas conquistas aparecerão aqui quando você concluir uma tarefa ou meta.</p>}
+          </section>
+          <section className="panel report-panel evolution-history-panel">
+            <div className="panel-heading"><div><h3>Histórico de evolução</h3><p>Comparação do seu progresso registrado em cada dia.</p></div><span className="count">{progressHistory.length} registros</span></div>
+            {historyLoading ? <p className="empty">Atualizando seu histórico...</p> : progressHistory.length ? <>
+              <div className="history-chart">{[...progressHistory].reverse().slice(-14).map((entry, index, list) => {
+                const percent = entry.total_tasks ? Math.round(entry.completed_tasks / entry.total_tasks * 100) : 0;
+                const dateLabel = new Date(entry.snapshot_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                return <div className="history-day" key={entry.id}>
+                  <strong>{percent}%</strong><div className="history-track"><i style={{height: percent + '%'}}/></div><span>{dateLabel}</span>
+                </div>;
+              })}</div>
+              <div className="history-record-list">{progressHistory.slice(0, 10).map(entry => <div className="history-record" key={entry.id}>
+                <strong>{new Date(entry.snapshot_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</strong>
+                <span>{entry.completed_tasks}/{entry.total_tasks} tarefas concluídas</span>
+                <span>{entry.completed_goals}/{entry.total_goals} metas concluídas</span>
+                <b>{entry.average_goal_progress}% progresso médio</b>
+              </div>)}</div>
+              <p className="report-note">O histórico começa a ser registrado a partir de agora. Um registro por dia é atualizado conforme você modifica suas tarefas e metas.</p>
+            </> : <p className="empty">Seu primeiro registro diário será salvo assim que o planejamento carregar.</p>}
           </section>
         </div>
       </section> : tab === 'Visão geral' ? <>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from './lib/supabase';
 
 const suggestions = [
   'Me ajude a organizar minhas tarefas de hoje.',
@@ -47,26 +48,44 @@ function buildFreeReply(message, tasks) {
 }
 
 export default function GrowthAssistant({ tasks = [], displayName = '' }) {
-  const [messages, setMessages] = useState([{ role: 'assistant', content: `Olá, ${displayName || 'vamos crescer'}! Sou a Crescimento IA, na versão gratuita. Posso ajudar com tarefas, metas, estudos, carreira e organização financeira. O que vamos planejar hoje?` }]);
+  const [messages, setMessages] = useState([{ role: 'assistant', content: `Olá, ${displayName || 'vamos crescer'}! Sou a Crescimento IA, com inteligência artificial. Posso ajudar com tarefas, metas, estudos, carreira e organização financeira. O que vamos planejar hoje?` }]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const endRef = useRef(null);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
 
-  function sendMessage(text = input) {
+  async function sendMessage(text = input) {
     const content = text.trim();
     if (!content || loading) return;
-    const reply = buildFreeReply(content, tasks);
-    setMessages(current => [...current, { role: 'user', content }, { role: 'assistant', content: reply }]);
+    const nextMessages = [...messages, { role: 'user', content }];
+    setMessages(nextMessages);
     setInput('');
+    setLoading(true);
+    try {
+      const conversation = nextMessages.slice(1).slice(-12);
+      const { data, error } = await supabase.functions.invoke('growth-assistant', {
+        body: { messages: conversation, tasks }
+      });
+      if (error) throw error;
+      if (!data?.reply) throw new Error(data?.error || 'A IA não retornou uma resposta.');
+      setMessages(current => [...current, { role: 'assistant', content: data.reply }]);
+    } catch (error) {
+      console.error('Crescimento IA:', error);
+      setMessages(current => [...current, {
+        role: 'assistant',
+        content: 'Não consegui me conectar à Crescimento IA agora. Verifique sua conexão e tente novamente em instantes.'
+      }]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return <section className="assistant-page">
     <div className="assistant-hero">
       <div className="assistant-orb">✦</div>
-      <div><span className="assistant-kicker">SUA COMPANHEIRA DE EVOLUÇÃO</span><h2>Crescimento IA</h2><p>Orientações gratuitas para organizar sua rotina e transformar intenção em ação.</p></div>
-      <span className="assistant-status"><i/> Modo gratuito</span>
+      <div><span className="assistant-kicker">SUA COMPANHEIRA DE EVOLUÇÃO</span><h2>Crescimento IA</h2><p>Inteligência artificial para organizar sua rotina e transformar intenção em ação.</p></div>
+      <span className="assistant-status"><i/> IA conectada</span>
     </div>
     <div className="assistant-layout">
       <aside className="assistant-tools panel">
@@ -78,10 +97,10 @@ export default function GrowthAssistant({ tasks = [], displayName = '' }) {
           ['▤','Estudos e aprendizado','Criar rotinas e planos de estudo.'],
           ['↗','Carreira e oportunidades','Currículo, entrevistas e planejamento.']
         ].map(([icon,title,desc]) => <button type="button" className="assistant-topic" key={title} onClick={() => sendMessage('Quero ajuda com ' + title.toLocaleLowerCase('pt-BR') + '. Faça um plano prático para mim.')} disabled={loading}><span>{icon}</span><b>{title}<small>{desc}</small></b><i>›</i></button>)}
-        <div className="assistant-context"><strong>Seu planejamento</strong><span>{tasks.filter(t => !t.done).length} tarefas e metas pendentes</span><span>{tasks.filter(t => t.done).length} concluídas</span><small>Esta versão usa orientações guiadas no próprio aplicativo. Suas tarefas não são enviadas a um serviço externo.</small></div>
+        <div className="assistant-context"><strong>Seu planejamento</strong><span>{tasks.filter(t => !t.done).length} tarefas e metas pendentes</span><span>{tasks.filter(t => t.done).length} concluídas</span><small>Quando você conversa, suas mensagens e o contexto das tarefas são enviados com segurança ao serviço Gemini para gerar respostas. Não envie senhas ou dados bancários.</small></div>
       </aside>
       <div className="assistant-chat panel">
-        <div className="assistant-chat-head"><div className="assistant-avatar">✦</div><div><strong>Crescimento IA</strong><small>Assistente gratuita de planejamento</small></div><span className="assistant-online">● Modo gratuito</span></div>
+        <div className="assistant-chat-head"><div className="assistant-avatar">✦</div><div><strong>Crescimento IA</strong><small>Assistente inteligente de planejamento</small></div><span className="assistant-online">● IA conectada</span></div>
         <div className="assistant-messages" aria-live="polite">
           {messages.map((message,index) => <div key={index} className={'assistant-message ' + message.role}><span>{message.role === 'assistant' ? 'Crescimento IA' : 'Você'}</span><p>{message.content}</p></div>)}
           <div ref={endRef}/>
@@ -91,7 +110,7 @@ export default function GrowthAssistant({ tasks = [], displayName = '' }) {
           <textarea value={input} onChange={event => setInput(event.target.value)} placeholder="Escreva sua pergunta ou o que deseja organizar..." rows="2" maxLength="2000" aria-label="Mensagem para a Crescimento IA"/>
           <button type="submit" disabled={loading || !input.trim()} aria-label="Enviar mensagem">Enviar ↑</button>
         </form>
-        <small className="assistant-disclaimer">Versão gratuita com orientações guiadas; pode não compreender todos os pedidos. Não envie senhas, dados bancários ou informações pessoais sensíveis. Orientações financeiras são educativas e não substituem um profissional.</small>
+        <small className="assistant-disclaimer">A Crescimento IA usa o serviço Gemini para responder. Mensagens e contexto das tarefas podem ser processados pelo Google. Não envie senhas, dados bancários ou informações pessoais sensíveis. Orientações financeiras são educativas e não substituem um profissional.</small>
       </div>
     </div>
   </section>;

@@ -639,7 +639,7 @@ export default function App() {
           <section className="panel report-panel evolution-history-panel">
             <div className="panel-heading"><div><h3>Histórico de evolução</h3><p>Comparação do seu progresso registrado em cada dia.</p></div><span className="count">{progressHistory.length} registros</span></div>
             {historyLoading ? <p className="empty">Atualizando seu histórico...</p> : progressHistory.length ? <>
-              <div className="history-chart">{[...progressHistory].reverse().slice(-14).map((entry, index, list) => {
+              <div className="history-chart">{[...progressHistory].reverse().slice(-14).map(entry => {
                 const percent = entry.total_tasks ? Math.round(entry.completed_tasks / entry.total_tasks * 100) : 0;
                 const dateLabel = new Date(entry.snapshot_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
                 return <div className="history-day" key={entry.id}>

@@ -90,8 +90,7 @@ export default function App() {
       .then(({ data, error: loadError }) => {
         if (!active) return;
         if (loadError) setError('Não foi possível carregar suas tarefas. ' + loadError.message);
-        else setTasks(data || []);
-        setTasksLoadedForUser(session.user.id);
+        else { setTasks(data || []); setTasksLoadedForUser(session.user.id); }
         setTasksLoading(false);
       });
     return () => { active = false; };
